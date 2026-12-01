@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Сөз әлеміне саяхат — интерактивті ойын</title>
+<style>
+:root{
+  --ink:#26334a; --muted:#6e7890; --cream:#fffaf0; --white:#ffffff;
+  --pink:#ff8fa3; --yellow:#ffd166; --mint:#7bdcb5; --blue:#7ab8ff;
+  --purple:#a997ff; --navy:#37466c; --green:#3ba982; --red:#e66c7d;
+  --shadow:0 14px 35px rgba(48,62,100,.13);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--ink);
+ background:radial-gradient(circle at 10% 8%,#fff1c9 0 9%,transparent 10%),radial-gradient(circle at 92% 10%,#e3f5ff 0 11%,transparent 12%),linear-gradient(145deg,#f8f4ff,#effcff 50%,#fff8e9);}
+button{font:inherit;cursor:pointer;border:0}
+.app{max-width:1100px;margin:0 auto;padding:22px 18px 40px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;font-size:clamp(17px,3vw,23px);letter-spacing:.2px}
+.brand-mark{width:45px;height:45px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#ffcf70,#ff8fa3);box-shadow:0 8px 18px #ffb8a866;font-size:25px}
+.pill{background:#ffffffc9;border:1px solid #fff;padding:9px 14px;border-radius:999px;font-weight:800;box-shadow:0 5px 15px #56658b12;font-size:14px;white-space:nowrap}
+.hero{position:relative;overflow:hidden;border-radius:30px;padding:clamp(24px,5vw,48px);background:linear-gradient(120deg,#7769d9,#8b88ed 52%,#87caff);color:white;box-shadow:var(--shadow);min-height:250px;display:flex;align-items:center}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:#ffffff17}
+.hero:before{width:260px;height:260px;right:7%;top:-115px}.hero:after{width:170px;height:170px;right:29%;bottom:-110px}
+.hero-copy{position:relative;z-index:1;max-width:650px}
+.eyebrow{font-weight:800;text-transform:uppercase;letter-spacing:1.8px;font-size:12px;opacity:.85}
+h1{font-size:clamp(29px,5vw,48px);line-height:1.08;margin:12px 0 12px}
+.hero p{font-size:clamp(14px,2vw,17px);line-height:1.6;max-width:560px;margin:0 0 22px;color:#f5f4ff}
+.primary{padding:13px 21px;border-radius:15px;background:#fff;color:#5447b5;font-weight:900;box-shadow:0 7px 0 #5145a6,0 14px 25px #37306c33;transition:.15s transform,.15s box-shadow}
+.primary:active{transform:translateY(4px);box-shadow:0 3px 0 #5145a6}
+.hero-art{position:absolute;right:6%;bottom:12px;z-index:1;font-size:clamp(76px,13vw,145px);filter:drop-shadow(0 12px 8px #342a7040);transform:rotate(-7deg)}
+.panel{background:#ffffffd9;border:1px solid #fff;border-radius:24px;box-shadow:var(--shadow);padding:22px;margin-top:20px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}
+.section-title h2{font-size:20px;margin:0}.section-title span{font-size:13px;color:var(--muted);font-weight:700}
+.worlds{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.world{border-radius:21px;padding:18px;min-height:156px;position:relative;overflow:hidden;color:#25324a;border:2px solid transparent;transition:.2s transform,.2s border-color}
+.world:hover{transform:translateY(-3px)}.world.one{background:linear-gradient(135deg,#fff0bd,#ffe0a4)}.world.two{background:linear-gradient(135deg,#ddf8e9,#bcefdc)}.world.three{background:linear-gradient(135deg,#e9e2ff,#d5d0ff)}
+.world.active{border-color:#6b68d8;box-shadow:0 0 0 4px #706bdf20}.world.locked{opacity:.55;filter:saturate(.65)}
+.world-icon{font-size:37px}.world h3{margin:7px 0 4px;font-size:17px}.world p{margin:0;color:#58647b;font-size:13px;line-height:1.45}.world-count{position:absolute;right:14px;top:14px;background:#ffffffb9;padding:6px 9px;border-radius:99px;font-size:11px;font-weight:900}
+.progress-wrap{margin-top:19px}.progress-meta{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px}.progress{height:11px;border-radius:99px;background:#e8eaf5;overflow:hidden}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#ffc85c,#ff8ea8,#8d84ef);border-radius:99px;transition:width .3s}
+.game{display:none}.game.show{display:block}.home.hide{display:none}
+.game-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.back{padding:9px 13px;border-radius:12px;background:#fff;color:#58627a;font-weight:800;box-shadow:0 4px 12px #35415e10}.game-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.question-card{background:#fff;border-radius:26px;padding:clamp(20px,4vw,34px);box-shadow:var(--shadow);border:1px solid #fff;min-height:335px}
+.question-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}.tag{font-size:12px;font-weight:900;letter-spacing:.5px;padding:7px 11px;border-radius:999px;background:#f0eeff;color:#6359bd}.task-no{font-size:13px;color:#8b91a4;font-weight:900}
+.question-card h2{font-size:clamp(20px,3vw,27px);line-height:1.35;margin:0 0 13px}.prompt{font-size:15px;line-height:1.65;color:#59657d;white-space:pre-line;margin-bottom:19px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:11px}.option{border:2px solid #e8ebf4;background:#fbfcff;border-radius:15px;padding:13px 15px;text-align:left;color:#35415b;font-weight:750;line-height:1.4;transition:.15s}.option:hover{border-color:#b6b0f5;background:#f8f7ff}.option.selected{border-color:#7771df;background:#f0efff;box-shadow:0 0 0 3px #7771df18}.option.correct{border-color:#55bd91;background:#eafaf2}.option.wrong{border-color:#ee8994;background:#fff0f1}
+.answer-input{width:100%;border:2px solid #e6e9f3;border-radius:14px;padding:14px;font:inherit;color:var(--ink);outline:none;min-height:53px}.answer-input:focus{border-color:#8c82e8}.hint{font-size:12px;color:#8a91a5;margin-top:8px}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}.check-btn,.next-btn{padding:13px 18px;border-radius:14px;font-weight:900}.check-btn{background:#7771df;color:white;box-shadow:0 5px 0 #5d55bf}.next-btn{background:#ffc95c;color:#624a0d;box-shadow:0 5px 0 #e2a83d}.check-btn:disabled,.next-btn:disabled{opacity:.45;cursor:not-allowed}
+.feedback{display:none;margin-top:17px;border-radius:15px;padding:13px 15px;font-weight:750;line-height:1.5}.feedback.show{display:block}.feedback.good{background:#e9fbf1;color:#277b58}.feedback.bad{background:#fff0f1;color:#a64756}.feedback.neutral{background:#fff8df;color:#85631a}
+.open-answer{display:none}.open-answer.show{display:block}.sample{display:none;margin-top:12px;background:#f3f7ff;border-radius:13px;padding:13px;color:#59657d;font-size:14px;line-height:1.6}.sample.show{display:block}.sample-btn{background:#eef0ff;color:#6159bd;border-radius:10px;padding:9px 12px;font-weight:800;margin-top:10px}
+.footer-note{text-align:center;color:#858ca1;font-size:12px;margin-top:19px}
+.result{display:none;text-align:center;padding:35px 20px}.result.show{display:block}.trophy{font-size:74px}.result h2{font-size:30px;margin:8px 0}.result p{color:#657089;line-height:1.6}.score-big{font-size:42px;font-weight:1000;color:#6e65d2;margin:12px}.restart{margin-top:12px}
+.confetti{font-size:25px;letter-spacing:8px;margin:12px 0}
+@media(max-width:700px){.worlds{grid-template-columns:1fr}.world{min-height:125px}.hero-art{right:3%;bottom:3px;opacity:.48}.hero-copy{max-width:100%}.options{grid-template-columns:1fr}.topbar{align-items:flex-start}.panel{padding:16px}.game-head{align-items:flex-start;flex-direction:column}.game-meta{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">📚</div><span>БІЛІМДІ БАЛА</span></div>
+    <div class="pill">⭐ <span id="topScore">0</span> / 64 ұпай</div>
+  </header>
+
+  <main class="home" id="home">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">4-сынып · Қазақ тілі</div>
+        <h1>Сөз әлеміне<br>саяхат!</h1>
+        <p>Сиқырлы үш әлемді аралап, сөздердің сырын аш. Тапсырмаларды орында, жұлдыз жина және нағыз сөз шебері атан!</p>
+        <button class="primary" id="startBtn">🚀 Саяхатты бастау</button>
+      </div>
+      <div class="hero-art">🦉</div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title"><h2>🗺️ Саяхат бағыты</h2><span>3 әлем · 32 тапсырма</span></div>
+      <div class="worlds" id="worldCards">
+        <div class="world one active"><div class="world-count">1-кезең · 8 тапсырма</div><div class="world-icon">🌳</div><h3>Сөздер орманы</h3><p>Синоним, антоним және омонимдерді таны.</p></div>
+        <div class="world two"><div class="world-count">2-кезең · 16 тапсырма</div><div class="world-icon">🏡</div><h3>Тұрақты тіркес қаласы</h3><p>Астарлы мағыналарды тауып, тіркестерді сәйкестендір.</p></div>
+        <div class="world three"><div class="world-count">3-кезең · 8 тапсырма</div><div class="world-icon">🏰</div><h3>Күрделі сөздер сарайы</h3><p>Біріккен, қос, тіркескен және қысқарған сөздерді ажырат.</p></div>
+      </div>
+      <div class="progress-wrap"><div class="progress-meta"><span>Саяхат барысы</span><span id="progressText">0 / 32 тапсырма</span></div><div class="progress"><div class="progress-fill" id="progressFill"></div></div></div>
+    </section>
+    <p class="footer-note">Әр дұрыс жауапқа ⭐ 2 ұпай беріледі. Ашық тапсырмаларда жауабыңды жазып, үлгімен салыстыр.</p>
+  </main>
+
+  <section class="game" id="game">
+    <div class="game-head">
+      <button class="back" id="homeBtn">← Басты бет</button>
+      <div class="game-meta"><div class="pill" id="stagePill">🌳 Сөздер орманы</div><div class="pill">⭐ <span id="score">0</span> ұпай</div></div>
+    </div>
+    <div class="question-card" id="questionCard">
+      <div class="question-top"><span class="tag" id="levelTag">A ДЕҢГЕЙ</span><span class="task-no" id="taskNo">1 / 32</span></div>
+      <h2 id="questionTitle"></h2>
+      <div class="prompt" id="questionPrompt"></div>
+      <div class="options" id="options"></div>
+      <div class="open-answer" id="openAnswer">
+        <textarea class="answer-input" id="writtenAnswer" placeholder="Жауабыңды осында жаз..."></textarea>
+        <div class="hint">Бұл шығармашылық тапсырманы мұғалім тексереді. Жазып болған соң, үлгі жауаппен салыстыр.</div>
+        <button class="sample-btn" id="sampleBtn">Үлгі жауапты көру</button>
+        <div class="sample" id="sampleText"></div>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div class="actions"><button class="check-btn" id="checkBtn">Жауапты тексеру</button><button class="next-btn" id="nextBtn" disabled>Келесі →</button></div>
+    </div>
+    <div class="result" id="result">
+      <div class="trophy">🏆</div><div class="confetti">✨ 🌟 ✨</div>
+      <h2>Жарайсың, сөз шебері!</h2>
+      <p>Сен үш әлемді аралап, барлық тапсырманы аяқтадың.</p>
+      <div class="score-big" id="finalScore">0 / 64</div>
+      <p id="resultMessage"></p>
+      <button class="primary restart" id="restartBtn">🔄 Қайта ойнау</button>
+    </div>
+  </section>
+</div>
+<script>
+const questions = [
+// I БӨЛІМ — 1–8
+{n:1,stage:0,level:'A ДЕҢГЕЙ',title:'Мамандықтар әлеміне қош келдің!',prompt:'Мәтін бойынша сұрақтарға жауап бер. Дәрігер Айман апай балаларға денсаулық туралы айтты. Ұшқыш Нұрлан ағай жолаушыларды қауіпсіз жеткізеді.\nМәтінде аталған мамандықтар мен мағыналас сөздер қай қатарда дұрыс берілген?',opts:['Дәрігер, ұшқыш; ұстаз – мұғалім','Аспаз, құрылысшы; ұзын – қысқа','Мұғалім, әнші; жаз – жазу','Дәрігер, жүргізуші; батыл – қорқақ'],correct:0,why:'Дұрыс! Мәтіндегі мамандықтар — дәрігер мен ұшқыш. «Ұстаз» және «мұғалім» — мағыналас сөздер.'},
+{n:2,stage:0,level:'A ДЕҢГЕЙ',title:'Сөздерді топтастыр',prompt:'Қай қатарда синонимдер, антонимдер және омонимдер дұрыс топтастырылған?',opts:['Синоним: батыл–ержүрек; антоним: ұзын–қысқа; омоним: жаз (мезгіл)–жаз (әрекет)','Синоним: ұзын–қысқа; антоним: әдемі–сұлу; омоним: жылдам–тез','Синоним: жаз–жаз; антоним: ара–ара; омоним: кең–тар','Синоним: кең–тар; антоним: батыл–ержүрек; омоним: әдемі–сұлу'],correct:0,why:'Тамаша! Синонимдер — мағыналас, антонимдер — қарама-қарсы, омонимдер — айтылуы бірдей, мағыналары әртүрлі сөздер.'},
+{n:3,stage:0,level:'B ДЕҢГЕЙ',title:'Омонимді таны',prompt:'«Жаз келді» және «Сөйлемді дәптерге жаз» сөйлемдеріндегі «жаз» сөзінің мағыналары қандай?',opts:['Біріншісінде жыл мезгілі, екіншісінде жазу әрекеті','Екеуінде де жыл мезгілі','Екеуінде де жазу әрекеті','Біріншісінде құрал, екіншісінде жәндік'],correct:0,why:'Дұрыс! Бір сөз сөйлемге қарай екі түрлі мағынада қолданылған.'},
+{n:4,stage:0,level:'B ДЕҢГЕЙ',title:'«Бас» сөзінің құпиясы',prompt:'«Адамның басы», «таудың басы», «мектеп басшысы» тіркестеріндегі «бас» сөзінің мағыналарын дұрыс көрсет.',opts:['Дене мүшесі; таудың төбесі; жетекші','Киім; өзен; оқушы','Жетекші; дене мүшесі; өсімдік','Үшеуінде де бір ғана мағына'],correct:0,why:'Жарайсың! «Бас» сөзі контекске қарай дене мүшесін, жоғарғы бөлікті және жетекшіні білдіреді.'},
+{n:5,stage:0,level:'B ДЕҢГЕЙ',title:'Мамандыққа сай сөз таңда',prompt:'Сөйлемдерді мағынасына сай толықтыр: «Біздің мектепке ... дәрігер келді. Ол ... кеңес берді. Дәрігердің жұмысы өте ...».',opts:['тәжірибелі, пайдалы, маңызды','ұйқышыл, пайдасыз, маңызсыз','қорқақ, жаман, жеңіл','кешіккен, бос, қызықсыз'],correct:0,why:'Дәл таптың! Тәжірибелі дәрігер пайдалы кеңес береді, оның жұмысы маңызды.'},
+{n:6,stage:0,level:'C ДЕҢГЕЙ',title:'Логикалық мамандықтар',prompt:'Үш дос мамандық таңдады. Марат тамақ әзірлейді, Данияр адамдарды емдейді, Айдос сабақ береді. Айдостың мамандығы қандай?',opts:['Мұғалім','Дәрігер','Аспаз','Ұшқыш'],correct:0,why:'Дұрыс! Сабақ беретін адам — мұғалім. Логиканы жақсы қолдандың!'},
+{n:7,stage:0,level:'B ДЕҢГЕЙ',title:'Дүкен хабарландыруы',prompt:'«Әдемі, арзан және сапалы дәптерлер» деген хабарландырудағы «арзан» сөзінің антонимі мен «әдемі» сөзінің синонимі қайсы?',opts:['Қымбат және сұлу','Жеңіл және ұзын','Жақсы және үлкен','Тез және баяу'],correct:0,why:'Өте жақсы! «Арзан» сөзінің антонимі — қымбат, «әдемі» сөзінің синонимі — сұлу.'},
+{n:8,stage:0,level:'C ДЕҢГЕЙ · ШЫҒАРМАШЫЛЫҚ',title:'Өз мәтініңді құрастыр',prompt:'«Мамандықтар әлемі» тақырыбына 3–4 сөйлем жаз. Бір синоним жұбын, бір антоним жұбын және бір омонимді қолдан.',open:true,sample:'Мысалы: Дәрігер – емші адамдарға көмектеседі. Ол батыл әрі қорықпайды. Жазда мен дәрігер болу туралы кітап оқыдым. Дәптерге жаңа сөйлем жаздым.\nСиноним: дәрігер – емші; антоним: батыл – қорқақ; омоним: жаз.'},
+// II БӨЛІМ — 9–24
+{n:9,stage:1,level:'A ДЕҢГЕЙ',title:'Тұрақты тіркестерді тап',prompt:'Мәтінде Айдос жәрмеңкеге «қол ұшын берді», Әлидің «төбе шашы тік тұрды», кейін «қабағы ашылды». Бұл тіркестердің мағыналары қай қатарда дұрыс?',opts:['Көмектесті; қатты қорықты; көңілі көтерілді','Қолын созды; шашын тарады; терезе ашты','Қатты қуанды; ұйықтады; жүгірді','Үндемеді; алыстады; ренжіді'],correct:0,why:'Дұрыс! Тұрақты тіркестер тұтас бір астарлы мағына береді.'},
+{n:10,stage:1,level:'A ДЕҢГЕЙ',title:'Мағынасын сәйкестендір',prompt:'Тіркестер мен мағыналардың дұрыс сәйкестігін таңда.\n1) Қой аузынан шөп алмас  2) Қол ұшын беру  3) Көзді ашып-жұмғанша  4) Төбе шашы тік тұрды',opts:['1 – өте жуас; 2 – көмектесу; 3 – лезде; 4 – қатты қорқу','1 – қатты қорқу; 2 – лезде; 3 – көмектесу; 4 – өте жуас','1 – көмектесу; 2 – өте жуас; 3 – қатты қорқу; 4 – лезде','1 – лезде; 2 – қатты қорқу; 3 – өте жуас; 4 – көмектесу'],correct:0,why:'Керемет! Төрт тіркестің де мағынасын дұрыс таптың.'},
+{n:11,stage:1,level:'B ДЕҢГЕЙ',title:'Жағдаятқа лайық тіркесті таңда',prompt:'Әжесі немересіне үнемі көмектеседі. Бұл жағдаятқа қай тұрақты тіркес сай келеді?',opts:['Қол ұшын беру','Төбе шашы тік тұру','Төбесі көкке жету','Қой аузынан шөп алмау'],correct:0,why:'Дұрыс! Көмектесу — қол ұшын беру.'},
+{n:12,stage:1,level:'B ДЕҢГЕЙ',title:'Тура мағына ма, тұрақты тіркес пе?',prompt:'«Ол досына қол ұшын берді» сөйлеміндегі тіркес қандай мағынада қолданылған?',opts:['Тұрақты тіркес, яғни көмектесті','Тура мағына, қолын ұстатты','Тұрақты тіркес, яғни ренжіді','Тура мағына, қолын жуды'],correct:0,why:'Дұрыс! Бұл жерде «қол ұшын беру» — көмектесу деген тұрақты тіркес.'},
+{n:13,stage:1,level:'B ДЕҢГЕЙ',title:'Тіркестің мағынасын тап',prompt:'«Қас пен көздің арасында» тіркесінің мағынасы қандай?',opts:['Лезде, өте тез','Өте алыс жерде','Ұзақ уақыт күту','Үндемей қалу'],correct:0,why:'Жарайсың! Бұл тіркес «лезде, өте тез» дегенді білдіреді.'},
+{n:14,stage:1,level:'B ДЕҢГЕЙ',title:'Көңіл күйді білдіретін тіркестер',prompt:'Адамның көңіл күйін немесе мінезін білдіретін тіркестерді таңда.',multi:true,opts:['Жүрегі жұмсақ','Биік ағаш','Су жүрек','Қол ұшын беру','Қабағынан қар жауды','Қызыл алма'],correct:[0,2,4],why:'Дұрыс жауаптар: «жүрегі жұмсақ», «су жүрек», «қабағынан қар жауды». Бұлар мінез бен көңіл күйді сипаттайды.'},
+{n:15,stage:1,level:'C ДЕҢГЕЙ · ШЫҒАРМАШЫЛЫҚ',title:'Тіркесті сөйлемде қолдан',prompt:'«Ат ізін салмады» және «бармағын тістеді» тіркестерінің мағынасын түсіндіріп, әрқайсысына бір сөйлем жаз.',open:true,sample:'«Ат ізін салмады» — көптен бері келмеді. «Бармағын тістеді» — өкінді.\nМысалы: Ол ауылға көптен бері ат ізін салмады. Қателескенін білгенде, бармағын тістеді.'},
+{n:16,stage:1,level:'C ДЕҢГЕЙ',title:'Мағынасын дәлелде',prompt:'«Қой аузынан шөп алмас» тіркесі қандай адамды сипаттайды?',opts:['Өте жуас, момын адамды','Өте ашулы адамды','Өте жылдам адамды','Көп сөйлейтін адамды'],correct:0,why:'Дәл таптың! Бұл тіркес ешкімге зияны жоқ, өте жуас адамды сипаттайды.'},
+{n:17,stage:1,level:'A ДЕҢГЕЙ',title:'Радиохабарламаны түсін',prompt:'Кітапханаға келген қонақты балалар «екі көзі төрт болып» күтті. Бұл нені білдіреді?',opts:['Асыға, тағатсыздана күтті','Қатты ұйықтады','Қатты қорықты','Бірден кетіп қалды'],correct:0,why:'Дұрыс! «Екі көзі төрт болды» — асыға күту.'},
+{n:18,stage:1,level:'A ДЕҢГЕЙ',title:'Сөйлемді лайықты тіркеспен толықтыр',prompt:'«Жоба жасауға келгенде, Әли өте шебер, яғни ...». Қай тіркес сәйкес келеді?',opts:['Қолынан іс келеді','Көз ілмеді','Мұрнын шүйірді','Жұмған аузын ашпады'],correct:0,why:'Тамаша! «Қолынан іс келеді» — бір істі жақсы істей алады деген мағына.'},
+{n:19,stage:1,level:'B ДЕҢГЕЙ',title:'Тұрақты тіркесті дұрыс түсін',prompt:'Оқушы «Қол ұшын беру» — біреуге көмектесу емес, қолын ұстату деп ойлады. Бұл түсіндіру дұрыс па?',opts:['Дұрыс емес. «Қол ұшын беру» — көмектесу','Дұрыс. Бұл қолды ұстату деген сөз','Дұрыс. Бұл қолды жуу деген сөз','Дұрыс емес. Бұл қатты қорқу деген сөз'],correct:0,why:'Дұрыс! Тұрақты тіркесті сөзбе-сөз емес, тұтас мағынада түсінеміз.'},
+{n:20,stage:1,level:'B ДЕҢГЕЙ',title:'Қате қолданылған тіркесті түзет',prompt:'Қай сөйлемде тұрақты тіркес мағынасына сай қолданылмаған?\n1) Досыма көмектескенде, мен оған «ит өлген жер» бердім.\n2) Айдананың төбесі көкке жетті.\n3) Ол аузына құм құйылғандай үнсіз қалды.',opts:['1-сөйлем','2-сөйлем','3-сөйлем','Үшеуі де дұрыс'],correct:0,why:'Дұрыс! «Ит өлген жер» — өте алыс жер. Көмектесу мағынасында «қол ұшын бердім» деу керек.'},
+{n:21,stage:1,level:'B ДЕҢГЕЙ',title:'Жағдаят пен тіркесті сәйкестендір',prompt:'1) Бір нәрсені ұзақ күтті. 2) Қатты қуанды. 3) Ұзақ уақыт ұйықтамады. 4) Қатты ұялды.\nДұрыс реті қайсы?',opts:['Екі көзі төрт болды; төбесі көкке жетті; көз ілмеді; бетінен оты шықты','Көз ілмеді; бетінен оты шықты; төбесі көкке жетті; екі көзі төрт болды','Төбесі көкке жетті; екі көзі төрт болды; бетінен оты шықты; көз ілмеді','Бетінен оты шықты; көз ілмеді; екі көзі төрт болды; төбесі көкке жетті'],correct:0,why:'Жарайсың! Төрт жағдаятты да тиісті тіркестермен байланыстырдың.'},
+{n:22,stage:1,level:'C ДЕҢГЕЙ · ШЫҒАРМАШЫЛЫҚ',title:'Диалог құрастыр',prompt:'Екі оқушының мамандық таңдау туралы 4–6 репликадан тұратын диалогін жаз. Кемінде екі тұрақты тіркес қолдан.',open:true,sample:'— Сен болашақта кім болғың келеді?
+— Мен дәрігер болғым келеді. Адамдарға көмектескенді жақсы көремін, жүрегім жұмсақ.
+— Сенің қолыңнан іс келеді екен!
+— Рақмет! Қажет болса, достарыма да қол ұшын беремін.'},
+{n:23,stage:1,level:'B ДЕҢГЕЙ',title:'Дұрыс па, бұрыс па?',prompt:'«Тұрақты тіркес тұтас бір мағына білдіреді» деген пікір дұрыс па?',opts:['Дұрыс','Бұрыс'],correct:0,why:'Иә, дұрыс! Тұрақты тіркес бірнеше сөзден тұрса да, тұтас бір мағына береді.'},
+{n:24,stage:1,level:'C ДЕҢГЕЙ · ШЫҒАРМАШЫЛЫҚ',title:'Шағын әңгіме жаз',prompt:'«Бірлік бар жерде – тірлік бар» тақырыбына 4–5 сөйлемнен тұратын әңгіме жаз. Кемінде екі тұрақты тіркес қолдан.',open:true,sample:'Біздің сыныпта балалар бір-біріне әрдайым қол ұшын береді. Бір күні сыныптасымызға жоба жасауға көмектестік. Оның төбесі көкке жетті. Біз бірліктің арқасында үлкен жетістікке жеттік.'},
+// III БӨЛІМ — 25–32
+{n:25,stage:2,level:'A ДЕҢГЕЙ',title:'Күрделі сөздерді тап',prompt:'Мәтіндегі «теміржол», «ата-ана», «он бес», «ҚР» сөздері қандай түрлерге жатады?',opts:['Біріккен, қос, тіркескен, қысқарған','Қос, біріккен, қысқарған, тіркескен','Тіркескен, қысқарған, қос, біріккен','Төртеуі де біріккен сөз'],correct:0,why:'Дұрыс! Теміржол — біріккен; ата-ана — қос; он бес — тіркескен; ҚР — қысқарған сөз.'},
+{n:26,stage:2,level:'A ДЕҢГЕЙ',title:'Күрделі сөздерді жікте',prompt:'«Аққу, ата-ана, қара торы, ҚР» сөздері қай бағандарға ретімен орналасады?',opts:['Біріккен; қос; тіркескен; қысқарған','Қос; біріккен; қысқарған; тіркескен','Тіркескен; қос; біріккен; қысқарған','Қысқарған; тіркескен; қос; біріккен'],correct:0,why:'Керемет! Сөздердің төрт түрін дұрыс ажыраттың.'},
+{n:27,stage:2,level:'B ДЕҢГЕЙ',title:'Ережені мысалмен сәйкестендір',prompt:'«Қос сөз» қалай жасалады?',opts:['Сөздердің қайталануы не қосарлануы арқылы','Екі түбірдің бірігуі арқылы','Екі не одан көп сөздің бөлек жазылуы арқылы','Көп құрамды атаудың қысқаруы арқылы'],correct:0,why:'Дұрыс! Мысалы: ата-ана, ыдыс-аяқ, үлкен-кіші.'},
+{n:28,stage:2,level:'B ДЕҢГЕЙ',title:'Сөздердің дұрыс жазылуын қалпына келтір',prompt:'Қай қатарда барлық сөз дұрыс жазылған?',opts:['Аққу, ата-ана, қара торы, он бес, теміржол, ҚР','Ақ қу, ата ана, қараторы, онбес, темір жол, Қ.Р.','Аққу, ата ана, қараторы, он бес, теміржол, Қ.Р.','Ақ қу, ата-ана, қара торы, онбес, темір жол, ҚР'],correct:0,why:'Жарайсың! Сөздердің бірге, бөлек, дефис арқылы және қысқартып жазылуына назар аудардың.'},
+{n:29,stage:2,level:'B ДЕҢГЕЙ',title:'Сөз құрамын талда',prompt:'«Балмұздақ», «бала-шаға», «он бес», «БҰҰ» сөздерінің түрлері қай қатарда дұрыс берілген?',opts:['Біріккен; қос; тіркескен; қысқарған','Қос; біріккен; қысқарған; тіркескен','Тіркескен; қысқарған; біріккен; қос','Біріккен; тіркескен; қос; қысқарған'],correct:0,why:'Тамаша! Әр күрделі сөздің жасалу жолын дұрыс анықтадың.'},
+{n:30,stage:2,level:'C ДЕҢГЕЙ',title:'Сипаттама бойынша сөзді тап',prompt:'Ақ түсті, суда жүзетін құс атауы қандай күрделі сөз?',opts:['Аққу','Балмұздақ','Тасбақа','Теміржол'],correct:0,why:'Дұрыс! Аққу — біріккен сөз.'},
+{n:31,stage:2,level:'B ДЕҢГЕЙ',title:'Хабарландыруды талда',prompt:'Хабарландырудағы «ата-ана», «теміржол», «ауыл шаруашылығы», «ҚР» сөздері қай ретпен берілген?',opts:['Қос; біріккен; тіркескен; қысқарған','Біріккен; қос; қысқарған; тіркескен','Тіркескен; біріккен; қос; қысқарған','Қысқарған; қос; біріккен; тіркескен'],correct:0,why:'Дұрыс! Хабарландырудан күрделі сөздердің төрт түрін де таба алдың.'},
+{n:32,stage:2,level:'C ДЕҢГЕЙ · ШЫҒАРМАШЫЛЫҚ',title:'Сөз сарайының соңғы тапсырмасы!',prompt:'«Мен таңдаған мамандық» тақырыбына 4–5 сөйлем жаз. Біріккен, қос, тіркескен және қысқарған сөздердің әрқайсысынан бір мысал қолдан.',open:true,sample:'Мен болашақта теміржол инженері болғым келеді. Ата-анам мені қолдайды. Мен он бес жасқа келгенде мамандық туралы көбірек ізденемін. Болашақта ҚР дамуына үлес қосқым келеді.
+Біріккен: теміржол; қос: ата-ана; тіркескен: он бес; қысқарған: ҚР.'}
+];
+
+let current=0, score=0, answered=new Set(), selected=new Set(), openDone=new Set();
+const $=id=>document.getElementById(id);
+const stageNames=['🌳 Сөздер орманы','🏡 Тұрақты тіркес қаласы','🏰 Күрделі сөздер сарайы'];
+function updateStats(){
+ $('topScore').textContent=score; $('score').textContent=score;
+ $('progressText').textContent=answered.size+' / 32 тапсырма'; $('progressFill').style.width=(answered.size/32*100)+'%';
+ document.querySelectorAll('.world').forEach((el,i)=>{el.classList.toggle('active',questions[current]?.stage===i);el.classList.toggle('locked',i>Math.min(2,Math.floor(answered.size/8)));});
+}
+function start(){ $('home').classList.add('hide'); $('game').classList.add('show'); $('result').classList.remove('show'); current=0; render(); }
+function render(){
+ const q=questions[current]; if(!q){finish();return;}
+ selected.clear(); $('questionCard').style.display='block'; $('result').classList.remove('show');
+ $('stagePill').textContent=stageNames[q.stage]; $('levelTag').textContent=q.level; $('taskNo').textContent=q.n+' / 32';
+ $('questionTitle').textContent=q.title; $('questionPrompt').textContent=q.prompt;
+ $('options').innerHTML=''; $('openAnswer').classList.toggle('show',!!q.open);
+ $('writtenAnswer').value=''; $('sampleText').textContent=q.sample||''; $('sampleText').classList.remove('show'); $('sampleBtn').style.display=q.open?'inline-block':'none';
+ $('feedback').className='feedback'; $('feedback').textContent='';
+ $('nextBtn').disabled=!answered.has(q.n); $('checkBtn').disabled=answered.has(q.n); $('checkBtn').textContent=q.open?'Тапсырманы аяқтау':'Жауапты тексеру';
+ if(!q.open){
+   q.opts.forEach((opt,i)=>{const b=document.createElement('button');b.className='option';b.textContent=(q.multi?'☐ ':'')+opt;b.addEventListener('click',()=>choose(i,b));$('options').appendChild(b);});
+ }
+ if(answered.has(q.n)){
+   $('feedback').className='feedback show good'; $('feedback').textContent='Бұл тапсырманы орындадың! Келесіге өте бер.';
+ }
+ updateStats();
+}
+function choose(i,b){
+ const q=questions[current]; if(answered.has(q.n))return;
+ if(q.multi){ if(selected.has(i))selected.delete(i);else selected.add(i); b.classList.toggle('selected'); b.textContent=(selected.has(i)?'☑ ':'☐ ')+q.opts[i]; }
+ else {selected.clear();selected.add(i);document.querySelectorAll('.option').forEach(x=>{x.classList.remove('selected');x.textContent=x.textContent.replace(/^✓ |^○ /,'');});b.classList.add('selected');}
+}
+function check(){
+ const q=questions[current]; if(answered.has(q.n))return;
+ if(q.open){
+   const val=$('writtenAnswer').value.trim(); if(val.length<12){$('feedback').className='feedback show neutral';$('feedback').textContent='Жауабыңды сәл толығырақ жаз. Кемінде бір-екі сөйлем құрастыр.';return;}
+   openDone.add(q.n); awarded(q); $('feedback').className='feedback show neutral';$('feedback').textContent='Жарайсың! Жауабыңды жазып аяқтадың. Үлгімен салыстырып, мұғалімге көрсет. ⭐ 2 ұпай тапсырманы аяқтағаның үшін берілді.';
+   return;
+ }
+ if(selected.size===0){$('feedback').className='feedback show neutral';$('feedback').textContent='Алдымен бір жауапты таңда!';return;}
+ const right=Array.isArray(q.correct)?q.correct.slice().sort((a,b)=>a-b):[q.correct]; const chosen=[...selected].sort((a,b)=>a-b);
+ const ok=right.length===chosen.length&&right.every((v,i)=>v===chosen[i]);
+ if(ok){awarded(q);$('feedback').className='feedback show good';$('feedback').textContent='🌟 '+q.why+' +2 ұпай!';document.querySelectorAll('.option').forEach((el,i)=>{if(right.includes(i))el.classList.add('correct');});}
+ else {$('feedback').className='feedback show bad';$('feedback').textContent='Әлі де ойланып көр! Қайта таңдауға болады. Кішкентай кеңес: тапсырманың мәтінін мұқият оқы.';document.querySelectorAll('.option').forEach((el,i)=>{if(selected.has(i))el.classList.add('wrong');});}
+}
+function awarded(q){answered.add(q.n);score+=2;$('score').textContent=score;$('topScore').textContent=score;$('nextBtn').disabled=false;$('checkBtn').disabled=true;updateStats();}
+function next(){if($('nextBtn').disabled)return; if(current<questions.length-1){current++;render();}else finish();}
+function finish(){ $('questionCard').style.display='none';$('result').classList.add('show');$('finalScore').textContent=score+' / 64';let msg='';if(score>=58)msg='Сен нағыз сөз білгірісің! Барлық әлемді керемет бағындырдың!';else if(score>=46)msg='Өте жақсы нәтиже! Біліміңді тағы да шыңдай түс!';else if(score>=32)msg='Жақсы! Қайталап ойнасаң, бұдан да жоғары ұпай жинайсың.';else msg='Ең бастысы — талпыныс! Тапсырмаларды қайталап, тағы бір саяхат жасап көр.';$('resultMessage').textContent=msg;updateStats();}
+function home(){ $('game').classList.remove('show');$('home').classList.remove('hide'); }
+function restart(){score=0;current=0;answered.clear();openDone.clear();$('game').classList.remove('show');$('home').classList.remove('hide');$('questionCard').style.display='block';updateStats();}
+$('startBtn').addEventListener('click',start);$('homeBtn').addEventListener('click',home);$('checkBtn').addEventListener('click',check);$('nextBtn').addEventListener('click',next);$('restartBtn').addEventListener('click',restart);$('sampleBtn').addEventListener('click',()=>$('sampleText').classList.toggle('show'));
+updateStats();
+</script>
+</body>
+</html>
